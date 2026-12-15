@@ -121,6 +121,7 @@ class MainWindow(QMainWindow):
         # -- wiring ------------------------------------------------------
         self.sidebar.addRequested.connect(self.create_entry)
         self.sidebar.entryActivated.connect(self.select_entry)
+        self.sidebar.entryDoubleClicked.connect(self.open_first_link)
         self.sidebar.settingsRequested.connect(self.open_settings)
         self.sidebar.manageRequested.connect(self.open_references)
         self.sidebar.filtersChanged.connect(self._on_filters_changed)
@@ -528,6 +529,22 @@ class MainWindow(QMainWindow):
             return
         self.detail.show_entry(updated)
         self.reload_entries(select_id=entry_id)
+
+    def open_first_link(self, entry_id: str) -> None:
+        """Open the first link of the double-clicked catalog row."""
+        if not entry_id:
+            return
+        try:
+            entry = self.context.entries.get_entry(entry_id)
+        except DatabaseError as exc:
+            self._error(str(exc))
+            return
+        if entry is None:
+            return
+        if not entry.links:
+            self._toast(tr("У записи нет ссылок", "This entry has no links"))
+            return
+        self.open_url(entry.links[0].url)
 
     def open_url(self, url: str) -> None:
         """Open a stored link in the system browser."""

@@ -240,6 +240,73 @@ def test_open_url_is_not_automatic(window, monkeypatch) -> None:
     assert calls == ["https://example.com"]
 
 
+def _double_click_row(view, item) -> None:
+    """Simulate a real double-click on a catalog row (its child widget)."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    row_widget = view.itemWidget(item)
+    center = row_widget.rect().center()
+    QTest.mouseClick(
+        row_widget, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, center
+    )
+    QTest.mouseDClick(
+        row_widget, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, center
+    )
+
+
+def test_double_click_row_opens_its_first_link(window, context, qapp, monkeypatch) -> None:
+    """Double-clicking a catalog row opens the first link of that very row."""
+    from PySide6.QtCore import Qt
+
+    calls = []
+    monkeypatch.setattr(
+        "app.ui.widgets.detail_panel.QDesktopServices.openUrl",
+        lambda url: calls.append(url.toString()) or True,
+    )
+    first = context.entries.create_entry(
+        EntryDraft(
+            title="First",
+            links=[
+                LinkDraft("Primary", "https://primary.example"),
+                LinkDraft("Secondary", "https://secondary.example"),
+            ],
+        )
+    )
+    context.entries.create_entry(
+        EntryDraft(title="Second", links=[LinkDraft("Other", "https://other.example")])
+    )
+    window.reload_all()
+    window.select_entry(first.id)
+    view = window.sidebar.list_widget
+    row = next(
+        index
+        for index in range(view.count())
+        if view.item(index).data(Qt.ItemDataRole.UserRole) != first.id
+    )
+    view.scrollToItem(view.item(row))
+    qapp.processEvents()
+    _double_click_row(view, view.item(row))
+    qapp.processEvents()
+    assert calls == ["https://other.example"]
+    assert window.selected_id != first.id
+
+
+def test_double_click_row_without_links_only_shows_hint(window, context, qapp, monkeypatch) -> None:
+    calls = []
+    monkeypatch.setattr(
+        "app.ui.widgets.detail_panel.QDesktopServices.openUrl",
+        lambda url: calls.append(url.toString()) or True,
+    )
+    context.entries.create_entry(EntryDraft(title="No links"))
+    window.reload_all()
+    view = window.sidebar.list_widget
+    _double_click_row(view, view.item(0))
+    qapp.processEvents()
+    assert calls == []
+    assert window.statusBar().currentMessage()
+
+
 def test_entry_dialog_has_download_icon_button(context, qapp) -> None:
     from app.ui.dialogs.entry_dialog import EntryDialog
 

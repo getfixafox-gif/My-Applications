@@ -94,6 +94,7 @@ class EntryListItem(QWidget):
 
 class Sidebar(QFrame):
     entryActivated = Signal(str)
+    entryDoubleClicked = Signal(str)
     addRequested = Signal()
     settingsRequested = Signal()
     manageRequested = Signal()
@@ -210,6 +211,7 @@ class Sidebar(QFrame):
         self.list_widget.setSpacing(0)
         self.list_widget.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
         self.list_widget.currentItemChanged.connect(self._on_current_changed)
+        self.list_widget.itemDoubleClicked.connect(self._on_item_double_clicked)
         outer.addWidget(self.list_widget, 1)
 
         self.empty_label = QLabel(
@@ -344,6 +346,12 @@ class Sidebar(QFrame):
             item = QListWidgetItem(self.list_widget)
             item.setData(Qt.ItemDataRole.UserRole, summary.id)
             item.setSizeHint(QSize(0, ITEM_HEIGHT))
+            item.setToolTip(
+                tr(
+                    "Двойной клик — открыть первую ссылку",
+                    "Double-click to open the first link",
+                )
+            )
             secondary_parts = []
             if summary.type:
                 secondary_parts.append(summary.type)
@@ -386,6 +394,11 @@ class Sidebar(QFrame):
     def _on_current_changed(self, current: QListWidgetItem | None, _previous) -> None:
         if current is not None:
             self.entryActivated.emit(current.data(Qt.ItemDataRole.UserRole))
+
+    def _on_item_double_clicked(self, item: QListWidgetItem) -> None:
+        entry_id = item.data(Qt.ItemDataRole.UserRole)
+        if entry_id:
+            self.entryDoubleClicked.emit(entry_id)
 
     # -- state -----------------------------------------------------------
     def search_text(self) -> str:

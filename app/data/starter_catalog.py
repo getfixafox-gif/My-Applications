@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 #: Bumped when the starter list changes in a way that should re-run the import.
-STARTER_VERSION = 1
+STARTER_VERSION = 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +74,65 @@ STARTER_ENTRIES: tuple[StarterEntry, ...] = (
         ),
         links=(StarterLink("opencode.ai", "https://opencode.ai/"),),
         tags=("разработка", "ии", "терминал"),
+    ),
+    StarterEntry(
+        title="VS Code",
+        type="Программа",
+        category="Разработка",
+        description=(
+            "Visual Studio Code — бесплатный редактор кода от Microsoft с поддержкой "
+            "расширений и отладки для множества языков."
+        ),
+        links=(StarterLink("code.visualstudio.com", "https://code.visualstudio.com/"),),
+        tags=("разработка", "редактор", "ide"),
+    ),
+    StarterEntry(
+        title="Visual Studio",
+        type="Программа",
+        category="Разработка",
+        description=(
+            "Среда разработки Microsoft для .NET, C++, C# и других платформ. "
+            "Visual Studio Community бесплатна для студентов, энтузиастов и небольших команд."
+        ),
+        links=(
+            StarterLink(
+                "Visual Studio Community", "https://visualstudio.microsoft.com/vs/community/"
+            ),
+        ),
+        tags=("разработка", "ide", "microsoft"),
+    ),
+    StarterEntry(
+        title="PyCharm",
+        type="Программа",
+        category="Разработка",
+        description=(
+            "PyCharm Community Edition — бесплатная среда разработки на Python от JetBrains "
+            "с автодополнением, отладчиком и поддержкой Git."
+        ),
+        links=(StarterLink("JetBrains PyCharm", "https://www.jetbrains.com/pycharm/"),),
+        tags=("разработка", "python", "ide"),
+    ),
+    StarterEntry(
+        title="IntelliJ IDEA",
+        type="Программа",
+        category="Разработка",
+        description=(
+            "IntelliJ IDEA Community Edition — бесплатная среда разработки от JetBrains "
+            "для Java, Kotlin и других JVM-языков."
+        ),
+        links=(StarterLink("JetBrains IntelliJ IDEA", "https://www.jetbrains.com/idea/"),),
+        tags=("разработка", "java", "ide"),
+    ),
+    StarterEntry(
+        title="Krita",
+        type="Программа",
+        category="Графика",
+        description=(
+            "Бесплатный растровый графический редактор с открытым исходным кодом "
+            "для художников, иллюстраторов и аниматоров."
+        ),
+        links=(StarterLink("krita.org", "https://krita.org/"),),
+        tags=("графика", "рисование"),
     ),
     StarterEntry(
         title="Firefox",
